@@ -7,6 +7,8 @@ License:        GPLv2+
 Group:          Development/Other
 URL:            https://cwrapper.sourceforge.net/
 Source0:        http://cwrapper.sourceforge.net/cw-%{version}.tar.bz2
+# Declare the pty helpers, and skip Solaris STREAMS.
+Patch0:         cw-1.0.16-pty.patch
 
 BuildRequires:	make
 BuildRequires:	perl-srpm-macros
@@ -21,11 +23,13 @@ headers/footers, case scenario coloring, command line dependent
 definition coloring, and includes over 50 pre-made definition files.
 
 %prep
-%setup -q
+%autosetup -p1
 %{__perl} -pi -e 's/ -o 0 -g 0//g' Makefile.in
 %{__perl} -pi -e 's|/usr/local/lib|%{_datadir}|g' README
 
 %build
+# configure's compiler probe is K&R main(). Preset CFLAGS so that probe keeps optflags.
+export CFLAGS="%{optflags} -std=gnu89"
 %{configure2_5x}
 %{make} LIBDIR=%{_datadir}
 

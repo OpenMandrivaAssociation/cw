@@ -1,0 +1,20 @@
+--- cw-1.0.16/src/cw.c	2010-06-20 06:39:51.000000000 +0200
++++ cw-1.0.16/src/cw.c	2026-12-13 00:50:37.242933739 +0100
+@@ -16,6 +16,7 @@
+ ** Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ **/
+ 
++#define _GNU_SOURCE
+ #ifdef HAVE_CONFIG_H
+ #include "../config.h"
+ #endif
+@@ -1155,6 +1156,9 @@
+  return(s);
+ }
+ #ifndef NO_PTY
++/* glibc does not provide the Solaris STREAMS isastream(). */
++static int cw_isastream(int fd) { (void)fd; return 0; }
++#define isastream cw_isastream
+ /* creates a pty pair. (master/slave) */
+ signed char make_ptypair(unsigned char v){
+ #ifdef HAVE_GETPT
