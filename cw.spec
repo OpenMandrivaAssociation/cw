@@ -31,6 +31,8 @@ definition coloring, and includes over 50 pre-made definition files.
 # configure's compiler probe is K&R main(). Preset CFLAGS so that probe keeps optflags.
 export CFLAGS="%{optflags} -std=gnu89"
 %{configure2_5x}
+# configure keeps only -pedantic -Wall, so the binaries have no debug info.
+sed -i 's/-pedantic -Wall/-pedantic -Wall -g3 -gdwarf-4/' Makefile
 %{make} LIBDIR=%{_datadir}
 
 %install
